@@ -18,7 +18,11 @@
     
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.0.0" /> 
     <PackageReference Include="Microsoft.OpenApi" Version="1.6.22" />
-    <PackageReference Include="AutoMapper" Version="15.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BikeNova.Application\BikeNova.Application.csproj" />
+    <ProjectReference Include="..\BikeNova.Infrastructure\BikeNova.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

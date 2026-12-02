@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Guias e notas locais
+GUIA_CLEAN_ARCHITECTURE.md

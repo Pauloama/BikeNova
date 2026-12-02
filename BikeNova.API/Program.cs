@@ -1,7 +1,7 @@
-using AutoMapper;
-using BikeNova.API.Data;
-using BikeNova.API.Repositories;
-using BikeNova.API.Repositories.Interfaces;
+using BikeNova.Application.Mappings;
+using BikeNova.Domain.Repositories.Interfaces;
+using BikeNova.Infrastructure.Data;
+using BikeNova.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -9,8 +9,6 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-
-var autoMapperLicense = builder.Configuration["AppSettings:MinhaLicenca"];
 
 builder.Services.AddDbContext<BikeNovaContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -61,11 +59,9 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddAutoMapper(cfg => 
-{
-    cfg.LicenseKey = autoMapperLicense;
-    cfg.AddMaps(typeof(Program).Assembly);
-});
+builder.Services.AddSingleton<IBikeMapper, BikeMapper>();
+builder.Services.AddSingleton<IBikeStationMapper, BikeStationMapper>();
+builder.Services.AddSingleton<IUserMapper, UserMapper>();
 
 builder.Services.AddScoped<IBikeRepository, BikeRepository>();
 builder.Services.AddScoped<IBikeStationRepository, BikeStationRepository>();
