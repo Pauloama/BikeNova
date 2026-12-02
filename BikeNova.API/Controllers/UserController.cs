@@ -1,8 +1,6 @@
-using AutoMapper;
-using BikeNova.API.DTOs;
-using BikeNova.API.Models;
-using BikeNova.API.Repositories.Interfaces;
-using Microsoft.AspNetCore.Authorization;
+using BikeNova.Application.DTOs;
+using BikeNova.Application.Mappings;
+using BikeNova.Domain.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeNova.API.Controllers;
@@ -12,22 +10,22 @@ namespace BikeNova.API.Controllers;
 public class UserController : ControllerBase
 {
     private readonly IUserRepository _repository;
-    private readonly IMapper _mapper;
+    private readonly IUserMapper _mapper;
 
-    public UserController(IUserRepository repository, IMapper mapper)
+    public UserController(IUserRepository repository, IUserMapper mapper)
     {
         _repository = repository;
         _mapper = mapper;
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult> GetById(int id, UserResponseDto userResponseDto)
+    public async Task<ActionResult> GetById(int id)
     {
         var user = await _repository.GetById(id);
 
         if (user == null) return NotFound();
 
-        var userDto = _mapper.Map<UserResponseDto>(user);
+        var userDto = _mapper.ToResponseDto(user);
 
         return Ok(userDto);
     }
@@ -37,11 +35,11 @@ public class UserController : ControllerBase
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var user = _mapper.Map<User>(userDto);
+        var user = _mapper.ToEntity(userDto);
         
         await _repository.Add(user);
 
-        return CreatedAtAction(nameof(GetById), new {id = user.Id}, user);
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, _mapper.ToResponseDto(user));
     }
 
     public async Task<ActionResult> Update(int id, UserCreateDto userDto)
@@ -52,7 +50,7 @@ public class UserController : ControllerBase
         
         if (user == null) return NotFound();
 
-        _mapper.Map(userDto, user);
+        _mapper.UpdateEntity(userDto, user);
         
         await _repository.Update(user);
 

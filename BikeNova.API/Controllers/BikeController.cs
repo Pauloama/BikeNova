@@ -1,7 +1,6 @@
-using AutoMapper;
-using BikeNova.API.DTOs;
-using BikeNova.API.Models;
-using BikeNova.API.Repositories.Interfaces;
+using BikeNova.Application.DTOs;
+using BikeNova.Application.Mappings;
+using BikeNova.Domain.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,8 +11,8 @@ namespace BikeNova.API.Controllers;
 public class BikeController : ControllerBase
 {
     private readonly IBikeRepository _repository;
-    private readonly IMapper _mapper;
-    public BikeController(IBikeRepository repository, IMapper mapper)
+    private readonly IBikeMapper _mapper;
+    public BikeController(IBikeRepository repository, IBikeMapper mapper)
     {
         _repository = repository;
         _mapper = mapper;
@@ -24,7 +23,7 @@ public class BikeController : ControllerBase
     {
         var bikes = await _repository.GetAll();
 
-        var bikesDto = _mapper.Map<List<BikeResponseDto>>(bikes);
+        var bikesDto = _mapper.ToResponseDtoList(bikes);
 
         return Ok(bikesDto);
     }
@@ -36,7 +35,7 @@ public class BikeController : ControllerBase
         
         if (bike == null) return NotFound();
 
-        var bikeDto = _mapper.Map<BikeResponseDto>(bike);
+        var bikeDto = _mapper.ToResponseDto(bike);
 
         return Ok(bikeDto);
     }
@@ -47,11 +46,11 @@ public class BikeController : ControllerBase
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var bike = _mapper.Map<Bike>(bikeDto);
+        var bike = _mapper.ToEntity(bikeDto);
         
         await _repository.Add(bike);
 
-        return CreatedAtAction(nameof(GetById), new {id = bike.Id}, bike);
+        return CreatedAtAction(nameof(GetById), new { id = bike.Id }, _mapper.ToResponseDto(bike));
     }
 
     [HttpPut("{id}")]
@@ -62,7 +61,7 @@ public class BikeController : ControllerBase
         var bike = await _repository.GetById(id);
         if (bike == null) return NotFound();
 
-        _mapper.Map(bikeDto, bike);
+        _mapper.UpdateEntity(bikeDto, bike);
 
         await _repository.Update(bike);
 

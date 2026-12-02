@@ -1,7 +1,6 @@
-using AutoMapper;
-using BikeNova.API.DTOs;
-using BikeNova.API.Models;
-using BikeNova.API.Repositories.Interfaces;
+using BikeNova.Application.DTOs;
+using BikeNova.Application.Mappings;
+using BikeNova.Domain.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,9 +11,9 @@ namespace BikeNova.API.Controllers;
 public class BikeStationController : ControllerBase
 {
     private readonly IBikeStationRepository _repository;
-    private readonly IMapper _mapper;
+    private readonly IBikeStationMapper _mapper;
 
-    public BikeStationController(IBikeStationRepository repository, IMapper mapper)
+    public BikeStationController(IBikeStationRepository repository, IBikeStationMapper mapper)
     {
         _repository = repository;
         _mapper = mapper;
@@ -25,7 +24,7 @@ public class BikeStationController : ControllerBase
     {
         var bikeStations = await _repository.GetAll();
 
-        var bikeStationsDto = _mapper.Map<List<BikeResponseDto>>(bikeStations);
+        var bikeStationsDto = _mapper.ToResponseDtoList(bikeStations);
 
         return Ok(bikeStationsDto);
     }
@@ -34,8 +33,9 @@ public class BikeStationController : ControllerBase
     public async Task<IActionResult> GetById(int id)
     {
         var bikeStation = await _repository.GetById(id);
+        if (bikeStation == null) return NotFound();
 
-        var bikeStationDto = _mapper.Map<BikeResponseDto>(bikeStation);
+        var bikeStationDto = _mapper.ToResponseDto(bikeStation);
 
         return Ok(bikeStationDto);
     }
@@ -46,11 +46,11 @@ public class BikeStationController : ControllerBase
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var bikeStation = _mapper.Map<BikeStation>(bikeStationDto);
+        var bikeStation = _mapper.ToEntity(bikeStationDto);
 
         await _repository.Add(bikeStation);
 
-        return CreatedAtAction(nameof(GetById), new { id = bikeStation.Id }, bikeStation);
+        return CreatedAtAction(nameof(GetById), new { id = bikeStation.Id }, _mapper.ToResponseDto(bikeStation));
     }
 
     [HttpPut("{id}")]
@@ -61,7 +61,7 @@ public class BikeStationController : ControllerBase
         var bikeStation = await _repository.GetById(id);
         if (bikeStation == null) return NotFound();
 
-        _mapper.Map(bikeStationDto, bikeStation);
+        _mapper.UpdateEntity(bikeStationDto, bikeStation);
 
         await _repository.Update(bikeStation);
 

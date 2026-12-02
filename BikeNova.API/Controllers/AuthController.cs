@@ -1,7 +1,6 @@
-using AutoMapper;
-using BikeNova.API.DTOs;
-using BikeNova.API.Models;
-using BikeNova.API.Repositories.Interfaces;
+using BikeNova.Application.DTOs;
+using BikeNova.Application.Mappings;
+using BikeNova.Domain.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeNova.API.Controllers;
@@ -10,12 +9,11 @@ namespace BikeNova.API.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly IAuthRepository _repository;  
-    private readonly IMapper _mapper;
-
+    private readonly IAuthRepository _repository;
+    private readonly IUserMapper _mapper;
     private readonly IUserRepository _userRepository;
 
-    public AuthController(IAuthRepository repository, IMapper mapper, IUserRepository userRepository)
+    public AuthController(IAuthRepository repository, IUserMapper mapper, IUserRepository userRepository)
     {
         _repository = repository;
         _mapper = mapper;
@@ -25,11 +23,12 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult> Register(UserRegisterDto userDto)
     {
-        var userToBe = _mapper.Map<User>(userDto);
+        var userToBe = _mapper.ToEntity(userDto);
         try
         {
             var userId = await _repository.Register(userToBe, userDto.Password);
-            return CreatedAtAction(nameof(_userRepository.GetById), new {id = userId}, userToBe);
+            var userResponse = _mapper.ToResponseDto(userToBe);
+            return CreatedAtAction(nameof(_userRepository.GetById), "User", new { id = userId }, userResponse);
         }
         catch (Exception ex)
         {
